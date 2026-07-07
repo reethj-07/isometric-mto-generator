@@ -149,6 +149,13 @@ def postprocess(
         warnings.append(extraction.notes)
     if not items:
         warnings.append("No components could be identified on the drawing.")
+    # A single isometric is rarely more than a few hundred metres of pipe; a much
+    # larger total usually means dimension callouts (often in mm) were not converted.
+    if summary.total_pipe_length_m > 1000:
+        warnings.append(
+            f"Total pipe length ({summary.total_pipe_length_m} m) looks unusually large "
+            "- dimension units may have been misread (e.g. mm not converted to m). Verify."
+        )
 
     return MTO(
         drawing_meta=extraction.drawing_meta,
