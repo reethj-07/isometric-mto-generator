@@ -43,6 +43,12 @@ when the drawing is ambiguous.
                   one row per size. unit = "M", quantity = 1. Sum the dimension
                   callouts along all runs of that size; if lengths are unreadable,
                   estimate from the grid and set a LOW confidence.
+                  UNITS: dimension callouts on CAD isometrics are almost always in
+                  MILLIMETRES (e.g. 1100, 7200, 11280). Convert to METRES for
+                  length_m (divide by 1000 -> 1.1, 7.2, 11.28). Feet/inch dims also
+                  convert to metres. A single line is rarely more than a few hundred
+                  metres; if your total looks like thousands of metres, you almost
+                  certainly forgot to convert from millimetres.
    - FITTING    : elbows (90/45, LR/SR), tees (equal/reducing), reducers
                   (concentric/eccentric), caps, couplings, olets. Count them.
    - FLANGE     : weld-neck / slip-on / blind / socket-weld. Count them.
