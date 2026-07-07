@@ -335,7 +335,9 @@ What's covered (`backend/tests/`):
 
 `screenshots/`
 - `01_upload.png` — the upload page (mock-mode banner).
-- `02_results.png` — a full MTO result (summary cards, preview, metadata, component table, CSV).
+- `02_results.png` — a full MTO result in mock mode (summary cards, preview, metadata, table, CSV).
+- `03_results_live.png` — a **real Gemini** extraction of the provided drawing (no mock badge;
+  note Gemini's own honest caveat about the hand-drawn sheet in the notes banner).
 
 ---
 
