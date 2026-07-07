@@ -30,7 +30,7 @@ _PDF_TYPES = {"application/pdf"}
 
 # Rendering / sizing knobs
 _PDF_RENDER_DPI = 200
-_MAX_DIMENSION = 2200  # cap the longest edge of the model input
+_MAX_DIMENSION = 1600  # cap the longest edge of the model input (tokens + latency)
 _MIN_DIMENSION = 1100  # upscale small scans so handwriting stays legible
 _PREVIEW_DIMENSION = 1400  # lighter image sent to the browser for display
 

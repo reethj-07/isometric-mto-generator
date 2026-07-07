@@ -50,12 +50,18 @@ class GeminiExtractor:
 
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str) -> None:
+    def __init__(self, api_key: str, model: str, timeout_ms: int = 60_000) -> None:
         # Imported lazily so the mock path has zero dependency on the SDK.
         from google import genai
+        from google.genai import types
 
-        self._genai = genai
-        self._client = genai.Client(api_key=api_key)
+        self._types = types
+        # A request timeout means a slow/hung model degrades to mock instead of
+        # leaving the job stuck in "processing".
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=timeout_ms),
+        )
         self._model = model
         self._prompt = build_prompt()
 
@@ -70,7 +76,16 @@ class GeminiExtractor:
         raise ExtractionError("Gemini did not return a valid MTO after a repair retry.")
 
     def _call(self, png_bytes: bytes, prompt: str) -> MTOExtraction | None:
-        from google.genai import types
+        types = self._types
+
+        # Disable "thinking" (gemini-2.5-flash enables it by default), which
+        # otherwise adds large latency on dense visual reasoning. The strong
+        # prompt + strict schema carry the accuracy; this keeps responses fast.
+        thinking = None
+        try:
+            thinking = types.ThinkingConfig(thinking_budget=0)
+        except Exception:  # noqa: BLE001 - older SDKs may lack ThinkingConfig
+            thinking = None
 
         try:
             response = self._client.models.generate_content(
@@ -83,6 +98,7 @@ class GeminiExtractor:
                     response_mime_type="application/json",
                     response_schema=MTOExtraction,
                     temperature=0.0,
+                    thinking_config=thinking,
                 ),
             )
         except Exception as exc:  # noqa: BLE001 - network/API errors -> uniform error
@@ -106,5 +122,9 @@ class GeminiExtractor:
 def get_extractor(settings: Settings) -> Extractor:
     """Select the provider from settings (real Gemini only if a key is present)."""
     if settings.use_gemini and settings.gemini_api_key.strip():
-        return GeminiExtractor(settings.gemini_api_key.strip(), settings.gemini_model)
+        return GeminiExtractor(
+            settings.gemini_api_key.strip(),
+            settings.gemini_model,
+            timeout_ms=settings.gemini_timeout_ms,
+        )
     return MockExtractor()

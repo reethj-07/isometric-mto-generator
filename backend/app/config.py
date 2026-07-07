@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(default="", description="Google AI Studio key; blank => mock")
     gemini_model: str = Field(default="gemini-2.5-flash")
     mto_provider: Literal["auto", "gemini", "mock"] = Field(default="auto")
+    # Per-request timeout for the vision call. On timeout the pipeline degrades to
+    # the labelled mock instead of leaving the job stuck in "processing".
+    gemini_timeout_s: int = Field(default=60, ge=10, le=300)
 
     # --- Upload limits -------------------------------------------------------
     max_upload_mb: int = Field(default=20, ge=1, le=100)
@@ -50,6 +53,10 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def gemini_timeout_ms(self) -> int:
+        return self.gemini_timeout_s * 1000
 
     @property
     def use_gemini(self) -> bool:
