@@ -265,6 +265,10 @@ Interactive Swagger UI at `/docs`.
   notes. A general vision model will produce a *plausible but not exact* MTO here, and lengths
   are especially unreliable when dimensions are handwritten and partly illegible.
 - Dense/overlapping runs, rotated text, multi-sheet PDFs (only the first page is processed).
+- **Dimension units are ambiguous.** Callouts may be mm, cm, inches or feet. On the CC-BY-SA
+  power-plant sample the model first read mm dimensions as metres (a ~56,000 m total). The prompt now
+  instructs mm→metres conversion, and post-processing **flags** any implausibly large total in the
+  warnings rather than silently trusting it — but robust unit inference is a genuine next-step problem.
 
 **Next steps with more time:**
 - Reconcile a detected symbol set against the drawing's own BOM table when one exists (OCR the
@@ -328,16 +332,25 @@ What's covered (`backend/tests/`):
 
 ## Sample drawings & screenshots
 
-`samples/`
+`samples/` (licences & attribution in [`samples/SOURCES.md`](samples/SOURCES.md))
 - `provided_marked_isometric.pdf` — the assessment's hand-drawn inspection isometric (hard case).
-- `sample_clean_isometric.png` — a **self-made, public-domain** clean isometric that demonstrates
-  the pipeline on a legible CAD-style input.
+- `sample_clean_isometric.png` — a **self-made, public-domain** clean isometric.
+- `sample_haer_piping_isometric.jpg` — a real scanned isometric, **public domain** (HAER / Library of
+  Congress), sourced from Wikimedia Commons.
+- `sample_powerplant_isometric.jpg` — a clean CAD isometric with a full BOM/weld list, **CC BY-SA 3.0**
+  (Uhsambara), sourced from Wikimedia Commons.
+
+The pipeline was tested live (Gemini) on all four. Representative real results: the HAER drawing →
+copper tubing + needle/relief valves + pressure gauge; the power-plant CAD drawing → correct line
+number `10LCA33BR001`, 16" NPS, class A3, and 26 field + 26 shop welds. See the accuracy notes below.
 
 `screenshots/`
 - `01_upload.png` — the upload page (mock-mode banner).
 - `02_results.png` — a full MTO result in mock mode (summary cards, preview, metadata, table, CSV).
 - `03_results_live.png` — a **real Gemini** extraction of the provided drawing (no mock badge;
   note Gemini's own honest caveat about the hand-drawn sheet in the notes banner).
+- `04_results_live_powerplant.png` — a **real Gemini** extraction of the clean CAD power-plant
+  isometric: correct metadata (line number, 16" NPS, class A3), realistic lengths, weld counts.
 
 ---
 
