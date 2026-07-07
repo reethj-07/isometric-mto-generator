@@ -146,6 +146,7 @@ All are optional — with none set, the app runs in mock mode. Template: [`.env.
 | `GEMINI_API_KEY` | *(empty)* | Google AI Studio key. Empty ⇒ mock pipeline. |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Vision model (free tier). |
 | `MTO_PROVIDER` | `auto` | `auto` (Gemini if key present, else mock), `gemini` (force), `mock` (force). |
+| `GEMINI_TIMEOUT_S` | `60` | Per-request timeout for the vision call; on timeout it degrades to mock. |
 | `MAX_UPLOAD_MB` | `20` | Server-side upload size cap. |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins. |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Backend URL used by the browser. |
@@ -169,6 +170,9 @@ Get a free key at https://aistudio.google.com/apikey. **No key is committed anyw
      and `response_schema = MTOExtraction` (a Pydantic model), `temperature=0`, so the
      model is **constrained** to emit schema-valid JSON. One **repair retry** is made if
      the first response fails to parse.
+     "Thinking" is disabled and the model input is capped at ~1600 px, which keeps a
+     real extraction on a dense drawing at ~15-25 s (vs 2+ min with defaults); a
+     per-request timeout (`GEMINI_TIMEOUT_S`) degrades to mock rather than hanging.
    - **MockExtractor** returns a hand-authored, realistic sample (no network, no key).
    - The extraction schema is deliberately **narrow** — it asks only for what a model
      can *see* (components + a few counts). Gaskets, bolts and summary totals are **not**
