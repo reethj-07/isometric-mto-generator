@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.api import routes_health, routes_mto, routes_upload
 from app.config import get_settings
+from app.db.database import create_all, dispose as dispose_db
 from app.errors import PipelineError
 from app.services.runner import shutdown as shutdown_runner
 
@@ -24,10 +25,13 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Startup: nothing to warm up (mock/Gemini clients are created lazily).
+    # Startup: ensure the jobs table exists (idempotent; Alembic owns schema in
+    # production, but this lets local dev / SQLite boot with zero setup).
+    await create_all()
     yield
-    # Shutdown: stop the background worker pool cleanly.
+    # Shutdown: stop the background worker pool and dispose the DB engine cleanly.
     shutdown_runner()
+    await dispose_db()
 
 
 app = FastAPI(
