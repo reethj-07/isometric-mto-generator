@@ -12,6 +12,7 @@ import ProcessingState from "@/components/ProcessingState";
 import SummaryCards from "@/components/SummaryCards";
 import WarningsBanner from "@/components/WarningsBanner";
 import { ApiError, csvUrl, getJob } from "@/lib/api";
+import { useApiToken } from "@/lib/clerk";
 import type { JobStatusResponse } from "@/lib/types";
 
 const POLL_MS = 1500;
@@ -20,6 +21,7 @@ const POLL_TIMEOUT_MS = 120_000;
 export default function ResultsPage() {
   const params = useParams<{ jobId: string }>();
   const jobId = params.jobId;
+  const getToken = useApiToken();
 
   const [job, setJob] = useState<JobStatusResponse | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
@@ -27,7 +29,8 @@ export default function ResultsPage() {
 
   const poll = useCallback(async () => {
     try {
-      const data = await getJob(jobId);
+      const token = await getToken();
+      const data = await getJob(jobId, token);
       setJob(data);
       return data.status === "done" || data.status === "error";
     } catch (e) {
@@ -42,7 +45,7 @@ export default function ResultsPage() {
       }
       return false;
     }
-  }, [jobId]);
+  }, [jobId, getToken]);
 
   useEffect(() => {
     let active = true;

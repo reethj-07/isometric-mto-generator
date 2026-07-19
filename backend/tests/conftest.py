@@ -24,13 +24,29 @@ _DB_FILE = Path(tempfile.gettempdir()) / "mto_test.db"
 _DB_FILE.unlink(missing_ok=True)
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_DB_FILE.as_posix()}"
 
+from fastapi import Header  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from app.auth import require_user_id  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
 
 get_settings.cache_clear()
+
+
+async def fake_require_user_id(x_user_id: str | None = Header(default=None)) -> str:
+    """Test bypass for Clerk verification: owner comes from an X-User-Id header.
+
+    Installed as a FastAPI dependency override so the offline suite never touches
+    the network or needs a Clerk key, while still letting tests exercise per-owner
+    behaviour by setting the header.
+    """
+    return x_user_id or "test-user"
+
+
+# Bypass real Clerk JWT verification for the whole suite.
+app.dependency_overrides[require_user_id] = fake_require_user_id
 
 
 @pytest.fixture(scope="session")

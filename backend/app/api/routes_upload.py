@@ -6,9 +6,9 @@ import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
+from app.auth import require_user_id
 from app.config import Settings, get_settings
 from app.db.repository import repository
-from app.deps import current_user_id
 from app.errors import PipelineError
 from app.models.jobs import JobCreated, JobStatus
 from app.services.preprocess import validate_upload
@@ -22,7 +22,7 @@ router = APIRouter(tags=["mto"])
 async def upload(
     file: UploadFile = File(..., description="Isometric drawing: PDF, PNG or JPG"),
     settings: Settings = Depends(get_settings),
-    owner: str | None = Depends(current_user_id),
+    owner: str = Depends(require_user_id),
 ) -> JobCreated:
     """Validate the upload, persist a job, and schedule background processing.
 

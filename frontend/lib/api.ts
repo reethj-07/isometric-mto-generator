@@ -36,19 +36,34 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(message, code, res.status);
 }
 
-export async function uploadDrawing(file: File): Promise<JobCreated> {
+/** Build an Authorization header from a Clerk token (omitted when null). */
+function authHeaders(token?: string | null): HeadersInit {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export async function uploadDrawing(
+  file: File,
+  token?: string | null,
+): Promise<JobCreated> {
   const form = new FormData();
   form.append("file", file);
   const res = await fetch(`${API_BASE}/api/upload`, {
     method: "POST",
     body: form,
+    headers: authHeaders(token),
   });
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
 
-export async function getJob(jobId: string): Promise<JobStatusResponse> {
-  const res = await fetch(`${API_BASE}/api/mto/${jobId}`, { cache: "no-store" });
+export async function getJob(
+  jobId: string,
+  token?: string | null,
+): Promise<JobStatusResponse> {
+  const res = await fetch(`${API_BASE}/api/mto/${jobId}`, {
+    cache: "no-store",
+    headers: authHeaders(token),
+  });
   if (!res.ok) throw await parseError(res);
   return res.json();
 }

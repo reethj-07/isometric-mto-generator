@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import UploadDropzone from "@/components/UploadDropzone";
 import { ApiError, getHealth, uploadDrawing } from "@/lib/api";
+import { useApiToken } from "@/lib/clerk";
 import type { HealthResponse } from "@/lib/types";
 
 export default function UploadPage() {
   const router = useRouter();
+  const getToken = useApiToken();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -22,7 +24,8 @@ export default function UploadPage() {
     setError(null);
     setUploading(true);
     try {
-      const { job_id } = await uploadDrawing(file);
+      const token = await getToken();
+      const { job_id } = await uploadDrawing(file, token);
       router.push(`/results/${job_id}`);
     } catch (e) {
       const msg =
