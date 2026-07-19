@@ -1,0 +1,40 @@
+# Render blueprint for the FastAPI backend (Docker web service).
+# Deploy: push this repo, then in Render choose "New +" -> "Blueprint" and point it
+# at this file. Set the `sync: false` secrets in the Render dashboard.
+#
+# The frontend is deployed separately on Vercel (see frontend/vercel.json).
+
+services:
+  - type: web
+    name: mto-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    # Apply DB migrations before each deploy goes live (uses DIRECT_URL / unpooled).
+    preDeployCommand: alembic upgrade head
+    envVars:
+      # --- Persistence (Neon) ---
+      # DATABASE_URL: Neon POOLED (-pooler) connection string (asyncpg at runtime).
+      - key: DATABASE_URL
+        sync: false
+      # DIRECT_URL: Neon UNPOOLED connection string (Alembic migrations only).
+      - key: DIRECT_URL
+        sync: false
+      # --- AI provider ---
+      # Optional: blank => the app serves the clearly-labelled MOCK MTO.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MTO_PROVIDER
+        value: auto
+      # --- Auth (Clerk) ---
+      # Blank => dev-bypass (no auth). Set to enforce JWT verification.
+      - key: CLERK_ISSUER_URL
+        sync: false
+      # --- CORS ---
+      # Comma-separated allowed origins. Set this to your Vercel frontend URL,
+      # e.g. https://your-app.vercel.app  (the app reads CORS_ORIGINS; this is the
+      # "ALLOWED_ORIGINS" value from the brief).
+      - key: CORS_ORIGINS
+        sync: false

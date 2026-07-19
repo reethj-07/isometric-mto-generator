@@ -26,6 +26,9 @@ fully runnable with **no API key and no network access**.
 - [API](#api)
 - [Design decisions & trade-offs](#design-decisions--trade-offs)
 - [Accuracy: what it gets right, where it fails, next steps](#accuracy-what-it-gets-right-where-it-fails-next-steps)
+- [Evaluation framework (measured accuracy)](#evaluation-framework-measured-accuracy)
+- [Auth (Clerk)](#auth-clerk)
+- [Deploy (Render + Vercel + Neon + Clerk)](#deploy-render--vercel--neon--clerk)
 - [Tests](#tests)
 - [Assumptions & limitations](#assumptions--limitations)
 - [Bonuses implemented](#bonuses-implemented)
@@ -150,10 +153,21 @@ All are optional — with none set, the app runs in mock mode. Template: [`.env.
 | `MTO_PROVIDER` | `auto` | `auto` (Gemini if key present, else mock), `gemini` (force), `mock` (force). |
 | `GEMINI_TIMEOUT_S` | `60` | Per-request timeout for the vision call; on timeout it degrades to mock. |
 | `MAX_UPLOAD_MB` | `20` | Server-side upload size cap. |
-| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins. |
+| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins (add your Vercel URL in prod). |
+| `DATABASE_URL` | *(local SQLite file)* | Async SQLAlchemy URL. Neon **pooled** (`-pooler`) URL in prod. |
+| `DIRECT_URL` | *(falls back to `DATABASE_URL`)* | Neon **unpooled** URL — Alembic migrations only. |
+| `CLERK_ISSUER_URL` | *(empty ⇒ auth off)* | Clerk issuer, e.g. `https://your-app.clerk.accounts.dev`. Set ⇒ JWT enforced. |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Backend URL used by the browser. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | *(empty ⇒ no sign-in)* | Clerk publishable key (frontend). |
+| `CLERK_SECRET_KEY` | *(empty)* | Clerk secret (frontend server). |
 
 Get a free key at https://aistudio.google.com/apikey. **No key is committed anywhere.**
+Full per-app templates: [`backend/.env.example`](backend/.env.example) and
+[`frontend/.env.example`](frontend/.env.example).
+
+> **Runs with zero setup.** Every external dependency degrades gracefully: no
+> `GEMINI_API_KEY` ⇒ labelled mock; no `DATABASE_URL` ⇒ local SQLite; no Clerk keys
+> ⇒ auth dev-bypass. Add each one to turn the corresponding feature on.
 
 ---
 
@@ -221,10 +235,15 @@ Encoded in `backend/app/models/mto.py` and enforced in post-processing:
 
 Interactive Swagger UI at `/docs`.
 
+Endpoints marked 🔒 require a valid Clerk token **when auth is enabled** (`CLERK_ISSUER_URL`
+set); otherwise they run in dev-bypass. CSV/preview stay open by design so `<img>`/download
+links work.
+
 | Method & path | Purpose |
 |---|---|
-| `POST /api/upload` | Accepts the file, validates it, creates a job, returns `{ job_id, status }` (202). |
-| `GET /api/mto/{job_id}` | Job status + the MTO when `done`, or a structured error when `error`. |
+| 🔒 `POST /api/upload` | Accepts the file, validates it, creates a job, returns `{ job_id, status }` (202). |
+| 🔒 `GET /api/mto/{job_id}` | Job status + the MTO when `done`, or a structured error when `error`. |
+| 🔒 `GET /api/runs` | The current user's recent runs (history). |
 | `GET /api/mto/{job_id}/csv` | MTO as a downloadable CSV (once done). |
 | `GET /api/mto/{job_id}/preview` | JPEG preview of the normalised drawing. |
 | `GET /api/health` | Liveness + which mode is active (`mock_mode`, `provider`, `model`). |
@@ -245,8 +264,15 @@ Interactive Swagger UI at `/docs`.
 - **Narrow LLM schema + deterministic derivations.** Asking the model only for what it can see,
   then deriving consumables and recomputing totals in code, is far more reliable than trusting
   the LLM to do bookkeeping arithmetic.
-- **In-memory job store** behind a small interface — no database needed for a single-session
-  tool; swappable for SQLite/Redis without touching the routes.
+- **Persistence on Postgres (Neon) via async SQLAlchemy** behind a small repository
+  interface. Durable job state (id, owner, status, timestamps, filename, result MTO)
+  survives restarts and powers a per-user run history; only the transient upload
+  bytes + preview image stay in memory (too heavy to persist, not needed for a
+  past-run lookup). Local dev/tests use SQLite via the same code path — Neon is
+  never touched offline.
+- **Auth via Clerk (optional).** Protected endpoints verify a Clerk JWT against the
+  cached JWKS; a blank issuer disables enforcement so the app still runs with no
+  setup. See the [Auth](#auth-clerk) note below.
 
 ---
 
@@ -284,6 +310,96 @@ Interactive Swagger UI at `/docs`.
 
 ---
 
+## Evaluation framework (measured accuracy)
+
+The narrative above is complemented by a **real, reusable evaluation harness** under
+[`backend/eval/`](backend/eval/) — not a one-off script. It scores the pipeline's
+output against hand-labelled ground truth and reports:
+
+- **Detection** — precision / recall / F1, **micro** and **macro**, plus a
+  **per-component-type** breakdown (elbow, flange, gasket, bolt, pipe, …).
+- **Field accuracy** on matched items — size/NPS, class/rating, schedule, unit.
+- **Quantity error** — MAE / MAPE and % within tolerance (length for pipe, count otherwise).
+- **Summary correctness** — each recomputed total vs ground truth (exact + within-tol).
+- **Slice analysis** by `source_type` (cad / hand_drawn / scanned).
+- **Ablation** — RAW LLM output vs AFTER the deterministic ASME post-processing, which
+  quantifies the core thesis (derivation + recomputation).
+
+Matching is an assignment problem: a type + size-gated similarity, assigned greedily,
+classifying each row as a true/false positive or false negative. The matching and
+metric functions are unit-tested against hand-computed inputs
+([`tests/test_eval.py`](backend/tests/test_eval.py)), so the eval logic itself is trustworthy.
+
+**Two modes** (see [`backend/eval/README.md`](backend/eval/README.md)):
+
+```bash
+cd backend
+# MOCK — deterministic, offline, no key. What CI runs; baseline.json is built from it.
+python -m eval.run_eval --mode mock        # -> eval/results/latest.json + report.md
+python -m eval.gate                         # fails on F1 regression vs baseline.json
+
+# REAL — against Gemini (needs GEMINI_API_KEY); produces the numbers below.
+export GEMINI_API_KEY=...                    # PowerShell: $env:GEMINI_API_KEY="..."
+python -m eval.run_eval --mode real --include-unlabeled
+```
+
+**Ground truth** lives in [`backend/eval/dataset/`](backend/eval/dataset/) (one
+`<name>.gt.json` per drawing + a `manifest.json` with `source_type` tags + a labelling
+`README` and template). The provided drawing is fully labelled; the other three are
+partial seeds flagged `labeled: false` until hand-labelled. Every run prints `N` and a
+small-sample honesty note.
+
+### Real-mode results
+
+<!-- RUN eval/run_eval.py IN REAL MODE AND PASTE REAL NUMBERS -->
+
+_Not yet populated. Run `python -m eval.run_eval --mode real` with a `GEMINI_API_KEY`
+(after labelling more drawings) and paste `eval/results/report.md` here. No numbers are
+fabricated — the mock-mode run is deterministic plumbing verification (F1 = 1.0 on the
+single fully-labelled sample, by construction, since the mock equals its ground truth),
+**not** real extraction accuracy._
+
+---
+
+## Auth (Clerk)
+
+Auth is **optional and off by default**. With `CLERK_ISSUER_URL` (backend) and
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (frontend) unset, the app runs exactly as before
+(no sign-in; backend in "dev-bypass" mode). Set them to turn it on:
+
+- **Backend** verifies the Clerk session JWT on `POST /api/upload`,
+  `GET /api/mto/{id}` and `GET /api/runs` against Clerk's JWKS (fetched/cached from
+  `CLERK_ISSUER_URL`): signature + issuer + expiry, extracting the Clerk user id
+  (`sub`) as the run owner. Missing/invalid tokens ⇒ `401`. CSV + preview stay open
+  (unguessable job id) so `<img>`/download links work without a bearer header.
+- **Frontend** wires `@clerk/nextjs` (ClerkProvider, middleware, sign-in/up pages,
+  `UserButton`) and attaches `Authorization: Bearer <getToken()>` to API calls.
+- Offline tests bypass real verification via a FastAPI dependency override — no
+  network, no keys.
+
+---
+
+## Deploy (Render + Vercel + Neon + Clerk)
+
+> ⚠️ **Not deployed yet.** These are the exact steps + committed config
+> ([`render.yaml`](render.yaml), [`frontend/vercel.json`](frontend/vercel.json)); the
+> author must run them. Nothing here claims a live URL.
+
+1. **Neon (Postgres)** — create a project; copy the **pooled** (`-pooler`) URL into
+   `DATABASE_URL` and the **unpooled** URL into `DIRECT_URL`.
+2. **Clerk** — create an application; note the **Issuer URL**, **Publishable key**,
+   **Secret key**. Add your Vercel domain to Clerk's allowed origins.
+3. **Backend → Render** — New Blueprint from [`render.yaml`](render.yaml) (Docker web
+   service, health check `/api/health`, `preDeployCommand: alembic upgrade head`). Set
+   the dashboard secrets: `DATABASE_URL`, `DIRECT_URL`, `GEMINI_API_KEY` (optional),
+   `CLERK_ISSUER_URL`, `CORS_ORIGINS` (= your Vercel URL).
+4. **Frontend → Vercel** — import the repo, **Root Directory = `frontend`**. Env vars:
+   `NEXT_PUBLIC_API_BASE_URL` (the Render URL), `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`,
+   `CLERK_SECRET_KEY`.
+5. Point `CORS_ORIGINS` (Render) at the Vercel URL and redeploy the backend.
+
+---
+
 ## Tests
 
 Backend tests (offline, forced mock provider) cover schema/derivation logic and the API:
@@ -302,14 +418,21 @@ What's covered (`backend/tests/`):
   rasterised.
 - **Endpoints** — full happy path (upload → poll → CSV → preview) and error cases (unsupported
   type → 415, empty → 400, unknown job → 404, CSV before ready → 409).
+- **Persistence** (SQLite, never Neon) — a job + its MTO survive a simulated restart, error
+  state persists, a stored run is fetchable and listed for its owner only.
+- **Auth** — dev-bypass, the `401` paths, valid-token subject extraction, and endpoint-level
+  `401` when Clerk is enabled (JWKS verification mocked — no network).
+- **Eval** — the matching + metric functions against hand-computed inputs.
 
 ---
 
 ## Assumptions & limitations
 
 - **One drawing per upload**, **first page only** for multi-page PDFs (a warning is surfaced).
-- **In-memory jobs**: results live for the server process lifetime (fine for a single-session
-  assessment tool; not horizontally scalable as-is).
+- **Persisted jobs**: job records + result MTOs live in Postgres (Neon in prod,
+  SQLite locally), so a past run is fetchable after a restart. The transient upload
+  bytes + drawing preview are in-memory only, so a preview is lost across a restart
+  (re-upload to regenerate) — a deliberate trade-off vs storing images in the DB.
 - **Mock is drawing-agnostic**: in mock mode the same realistic Loop-3 sample MTO is returned
   for any upload, and is clearly labelled "MOCK DATA" in the UI and in the warnings/CSV. It is
   *not* read from your file.
@@ -324,7 +447,13 @@ What's covered (`backend/tests/`):
 
 ## Bonuses implemented
 
-- ✅ **Docker Compose** (one-command run).
+- ✅ **Evaluation framework** — matching + multi-level metrics + slice analysis + ablation +
+  a CI regression gate (see [Evaluation](#evaluation-framework-measured-accuracy)).
+- ✅ **Persistence on Neon Postgres** (async SQLAlchemy + Alembic) with per-user run history.
+- ✅ **Auth via Clerk** (backend JWKS verification + frontend `@clerk/nextjs`), optional.
+- ✅ **CI** (GitHub Actions: lint + type + tests on 3.11/3.12, frontend build, eval gate, docker).
+- ✅ **Deploy config** — `render.yaml` + `vercel.json` + per-app `.env.example`.
+- ✅ **Docker Compose** (one-command run, now with a local Postgres).
 - ✅ **Per-item confidence** visualisation (bars in the table).
 - ✅ **Weld counting** (field vs shop) in the summary.
 - ✅ **Graceful mock fallback** + health endpoint exposing the active mode.
@@ -360,26 +489,32 @@ number `10LCA33BR001`, 16" NPS, class A3, and 26 field + 26 shop welds. See the 
 
 ```
 isometric-mto-generator/
-├─ README.md
-├─ docker-compose.yml
-├─ .env.example
-├─ backend/            # FastAPI + Pydantic + pipeline + tests
+├─ README.md · docker-compose.yml · .env.example
+├─ render.yaml             # backend deploy (Render, Docker web service)
+├─ .github/workflows/ci.yml  # lint + type + tests + eval gate + docker
+├─ backend/            # FastAPI + Pydantic + pipeline + eval + tests
 │  ├─ app/
 │  │  ├─ main.py           # app, CORS, routers, error handler, lifespan
-│  │  ├─ config.py         # env-driven settings
+│  │  ├─ config.py         # env-driven settings (AI, DB, Clerk, CORS)
+│  │  ├─ auth.py           # Clerk JWT verification (JWKS) + dev-bypass
 │  │  ├─ errors.py         # typed pipeline errors -> structured HTTP
-│  │  ├─ models/           # mto.py (domain), jobs.py (lifecycle)
+│  │  ├─ models/           # mto.py (domain), jobs.py (lifecycle + history)
+│  │  ├─ db/               # async SQLAlchemy engine, JobRow, repository
 │  │  ├─ api/              # routes_upload / routes_mto / routes_health
 │  │  ├─ services/         # preprocess, extractor, prompt, postprocess,
-│  │  │                    # csv_export, job_store, runner, pipeline
+│  │  │                    # csv_export, upload_cache, runner, pipeline
 │  │  └─ mock/mock_mto.py  # hand-authored sample extraction
-│  ├─ tests/               # schema, pipeline (mock), endpoints
-│  ├─ requirements.txt · Dockerfile · pyproject.toml
-├─ frontend/           # Next.js (App Router) + TS + Tailwind
-│  ├─ app/                 # layout, upload page, results/[jobId]
-│  ├─ components/          # dropzone, table, summary, meta, preview, ...
-│  ├─ lib/                 # api.ts, types.ts, validation.ts
+│  ├─ eval/                # evaluation framework (dataset, matching, metrics,
+│  │                       # ablation, run_eval, gate, results/baseline.json)
+│  ├─ alembic/             # async migration env + initial jobs migration
+│  ├─ tests/               # schema, pipeline, endpoints, persistence, auth, eval
+│  ├─ requirements.txt · requirements-dev.txt · Dockerfile · pyproject.toml
+├─ frontend/           # Next.js (App Router) + TS + Tailwind + Clerk
+│  ├─ app/                 # layout, upload page, results/[jobId], sign-in, sign-up
+│  ├─ components/          # dropzone, table, summary, ..., AuthProvider/AuthHeader
+│  ├─ lib/                 # api.ts, types.ts, validation.ts, clerk.ts
+│  ├─ middleware.ts · eslint.config.mjs · vercel.json
 │  └─ package.json · next.config.mjs · Dockerfile
-├─ samples/            # provided drawing + a clean self-made isometric
+├─ samples/            # provided drawing + 3 public-domain/CC test isometrics
 └─ screenshots/        # working-app screenshots
 ```
