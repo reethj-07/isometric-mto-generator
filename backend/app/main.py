@@ -16,7 +16,8 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.api import routes_health, routes_mto, routes_upload
 from app.config import get_settings
-from app.db.database import create_all, dispose as dispose_db
+from app.db.database import create_all
+from app.db.database import dispose as dispose_db
 from app.errors import PipelineError
 from app.services.runner import shutdown as shutdown_runner
 

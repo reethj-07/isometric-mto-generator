@@ -16,8 +16,8 @@ from sqlalchemy.pool import NullPool
 
 from alembic import context
 from app.config import _to_async_url, get_settings
-from app.db.database import Base
 from app.db import models  # noqa: F401 - register tables on Base.metadata
+from app.db.database import Base
 
 config = context.config
 

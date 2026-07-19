@@ -15,9 +15,9 @@ This is where domain correctness is *enforced* rather than *hoped for*:
 from __future__ import annotations
 
 from app.models.mto import (
+    MTO,
     Category,
     ExtractedItem,
-    MTO,
     MTOExtraction,
     MTOItem,
     MTOSummary,

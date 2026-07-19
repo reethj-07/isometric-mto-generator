@@ -1,5 +1,7 @@
 # Isometric → MTO Generator
 
+[![CI](https://github.com/reethj-07/isometric-mto-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/reethj-07/isometric-mto-generator/actions/workflows/ci.yml)
+
 Upload one piping **isometric drawing** (PDF / PNG / JPG) and get back a structured
 **Material Take-Off (MTO)** — a quantified bill of materials — rendered as a table
 with a **CSV export**. The extraction runs on a **Gemini vision pipeline** when a key
