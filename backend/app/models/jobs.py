@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.models.mto import MTO
 
@@ -23,16 +24,6 @@ class JobError(BaseModel):
     message: str
 
 
-class Job(BaseModel):
-    """A single upload's processing lifecycle and result."""
-
-    job_id: str
-    status: JobStatus = JobStatus.QUEUED
-    filename: str = ""
-    mto: MTO | None = None
-    error: JobError | None = None
-
-
 class JobCreated(BaseModel):
     """Response body for POST /api/upload."""
 
@@ -47,3 +38,19 @@ class JobStatusResponse(BaseModel):
     status: JobStatus
     mto: MTO | None = None
     error: JobError | None = None
+
+
+class RunSummary(BaseModel):
+    """One row in the current user's run history."""
+
+    job_id: str
+    status: JobStatus
+    filename: str = ""
+    created_at: datetime | None = None
+    drawing_no: str = ""
+
+
+class RunList(BaseModel):
+    """Response body for GET /api/runs."""
+
+    runs: list[RunSummary]

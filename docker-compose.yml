@@ -1,8 +1,28 @@
 # One-command local run:  docker compose up --build
 # Runs in MOCK mode with no key. To enable real extraction, export GEMINI_API_KEY
 # (or put it in a .env file next to this compose file) before `docker compose up`.
+#
+# Persistence: a local Postgres service is included so the app behaves like prod.
+# In production, point DATABASE_URL at Neon's POOLED (-pooler) URL and DIRECT_URL
+# at the unpooled URL (used for Alembic migrations only).
 
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mto
+      POSTGRES_PASSWORD: mto
+      POSTGRES_DB: mto
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mto"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build: ./backend
     ports:
@@ -13,6 +33,14 @@ services:
       MTO_PROVIDER: ${MTO_PROVIDER:-auto}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
       CORS_ORIGINS: http://localhost:3000
+      # Local Postgres (the app's create_all() bootstraps the schema on first boot).
+      DATABASE_URL: postgresql+asyncpg://mto:mto@db:5432/mto
+      DIRECT_URL: postgresql+asyncpg://mto:mto@db:5432/mto
+      # Clerk (optional locally; leave blank to keep auth in dev-bypass mode).
+      CLERK_ISSUER_URL: ${CLERK_ISSUER_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else sys.exit(1)"]
       interval: 10s
@@ -25,9 +53,15 @@ services:
       args:
         # Baked into the client bundle; the browser uses it to reach the backend.
         NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
     ports:
       - "3000:3000"
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
     depends_on:
       - backend
+
+volumes:
+  pgdata:

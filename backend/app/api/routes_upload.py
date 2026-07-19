@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import uuid
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.config import Settings, get_settings
+from app.db.repository import repository
+from app.deps import current_user_id
 from app.errors import PipelineError
-from app.models.jobs import JobCreated
-from app.services.job_store import store
+from app.models.jobs import JobCreated, JobStatus
 from app.services.preprocess import validate_upload
 from app.services.runner import submit_job
+from app.services.upload_cache import cache
 
 router = APIRouter(tags=["mto"])
 
@@ -18,8 +22,9 @@ router = APIRouter(tags=["mto"])
 async def upload(
     file: UploadFile = File(..., description="Isometric drawing: PDF, PNG or JPG"),
     settings: Settings = Depends(get_settings),
+    owner: str | None = Depends(current_user_id),
 ) -> JobCreated:
-    """Validate the upload, create a job, and schedule background processing.
+    """Validate the upload, persist a job, and schedule background processing.
 
     Returns ``202 Accepted`` with a ``job_id`` the client polls via
     ``GET /api/mto/{job_id}``. Bad input is rejected synchronously with a
@@ -36,6 +41,8 @@ async def upload(
             detail={"code": exc.code, "message": exc.message},
         ) from exc
 
-    job = store.create(file.filename or "drawing", content, file.content_type)
-    submit_job(store, job.job_id, settings)
-    return JobCreated(job_id=job.job_id, status=job.status)
+    job_id = uuid.uuid4().hex
+    await repository.create(job_id, file.filename or "drawing", owner)
+    cache.put(job_id, content, file.content_type)
+    submit_job(job_id, settings)
+    return JobCreated(job_id=job_id, status=JobStatus.QUEUED)

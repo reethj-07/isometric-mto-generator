@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     # --- Upload limits -------------------------------------------------------
     max_upload_mb: int = Field(default=20, ge=1, le=100)
 
+    # --- Persistence ---------------------------------------------------------
+    # Async SQLAlchemy URL. Defaults to a local SQLite file so the app runs with
+    # zero setup; in production point this at Neon's POOLED (-pooler) connection.
+    # Plain ``postgres://`` / ``postgresql://`` URLs (as Neon hands them out) are
+    # normalised to the asyncpg driver by :attr:`async_database_url`.
+    database_url: str = Field(default="sqlite+aiosqlite:///./mto.db")
+    # Unpooled (direct) URL used ONLY by Alembic migrations. Blank => fall back to
+    # ``database_url``. On Neon this is the connection string WITHOUT ``-pooler``.
+    direct_url: str = Field(default="")
+
     # --- CORS ----------------------------------------------------------------
     # Stored as a raw string (comma-separated) so a plain env value like
     # "http://localhost:3000" is accepted; parsed into a list via the property
@@ -59,6 +69,15 @@ class Settings(BaseSettings):
         return self.gemini_timeout_s * 1000
 
     @property
+    def async_database_url(self) -> str:
+        """``database_url`` normalised to an async driver (asyncpg for Postgres)."""
+        return _to_async_url(self.database_url)
+
+    @property
+    def is_postgres(self) -> bool:
+        return "postgresql" in self.database_url or self.database_url.startswith("postgres")
+
+    @property
     def use_gemini(self) -> bool:
         """Whether the real Gemini provider should be attempted for this run."""
         if self.mto_provider == "mock":
@@ -67,6 +86,24 @@ class Settings(BaseSettings):
             return True
         # auto
         return bool(self.gemini_api_key.strip())
+
+
+def _to_async_url(url: str) -> str:
+    """Coerce a database URL to an async driver.
+
+    Neon (and Render) hand out ``postgresql://`` / ``postgres://`` URLs; asyncpg
+    needs the ``postgresql+asyncpg://`` prefix. SQLite gets ``+aiosqlite``. Any URL
+    that already names an async driver is returned unchanged.
+    """
+    if "+" in url.split("://", 1)[0]:
+        return url  # driver already specified, e.g. postgresql+asyncpg / sqlite+aiosqlite
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+asyncpg://" + url[len("postgresql://") :]
+    if url.startswith("sqlite://"):
+        return "sqlite+aiosqlite://" + url[len("sqlite://") :]
+    return url
 
 
 @lru_cache(maxsize=1)

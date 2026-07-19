@@ -2,19 +2,27 @@
 
 The provider is forced to ``mock`` (and any real key removed) *before* the app is
 imported, so the whole suite runs offline, deterministically, with no API calls.
+Persistence is pointed at a throwaway SQLite file (never Neon) so DB-backed
+behaviour is exercised without any live database.
 """
 
 from __future__ import annotations
 
 import io
 import os
+import tempfile
 import time
+from pathlib import Path
 
 import pytest
 
-# Force offline mock mode for the entire suite (must happen before app import).
+# Force offline mock mode + a local SQLite DB for the whole suite (before app import).
 os.environ["MTO_PROVIDER"] = "mock"
 os.environ.pop("GEMINI_API_KEY", None)
+
+_DB_FILE = Path(tempfile.gettempdir()) / "mto_test.db"
+_DB_FILE.unlink(missing_ok=True)
+os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_DB_FILE.as_posix()}"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -26,8 +34,15 @@ get_settings.cache_clear()
 
 
 @pytest.fixture(scope="session")
-def client() -> TestClient:
-    return TestClient(app)
+def client():
+    # The context manager runs the app lifespan, which creates the jobs table.
+    with TestClient(app) as test_client:
+        yield test_client
+    # Best-effort cleanup; on Windows a worker thread may still hold the file.
+    try:
+        _DB_FILE.unlink(missing_ok=True)
+    except PermissionError:
+        pass
 
 
 @pytest.fixture()
