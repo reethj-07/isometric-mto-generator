@@ -49,6 +49,14 @@ class Settings(BaseSettings):
     # ``database_url``. On Neon this is the connection string WITHOUT ``-pooler``.
     direct_url: str = Field(default="")
 
+    # --- Auth (Clerk) --------------------------------------------------------
+    # Clerk Frontend API / issuer URL, e.g. https://your-app.clerk.accounts.dev
+    # Blank => auth runs in DEV-BYPASS mode (no token required; owner taken from an
+    # optional X-User-Id header) so the app stays runnable with no external setup.
+    clerk_issuer_url: str = Field(default="")
+    # Optional expected audience ("azp"/"aud") claim. Blank => not checked.
+    clerk_audience: str = Field(default="")
+
     # --- CORS ----------------------------------------------------------------
     # Stored as a raw string (comma-separated) so a plain env value like
     # "http://localhost:3000" is accepted; parsed into a list via the property
@@ -67,6 +75,17 @@ class Settings(BaseSettings):
     @property
     def gemini_timeout_ms(self) -> int:
         return self.gemini_timeout_s * 1000
+
+    @property
+    def clerk_jwks_url(self) -> str:
+        """Clerk's JWKS endpoint, derived from the issuer URL."""
+        base = self.clerk_issuer_url.strip().rstrip("/")
+        return f"{base}/.well-known/jwks.json" if base else ""
+
+    @property
+    def auth_enabled(self) -> bool:
+        """Real Clerk verification is enforced only when an issuer is configured."""
+        return bool(self.clerk_issuer_url.strip())
 
     @property
     def async_database_url(self) -> str:

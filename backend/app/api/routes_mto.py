@@ -5,9 +5,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import StreamingResponse
 
+from app.auth import require_user_id
 from app.db.models import JobRow
 from app.db.repository import repository
-from app.deps import current_user_id
 from app.models.jobs import (
     JobError,
     JobStatus,
@@ -34,7 +34,7 @@ def _row_to_mto(row: JobRow) -> MTO | None:
 
 
 @router.get("/api/runs", response_model=RunList)
-async def list_runs(owner: str | None = Depends(current_user_id)) -> RunList:
+async def list_runs(owner: str = Depends(require_user_id)) -> RunList:
     """List the current user's recent runs (most recent first)."""
     rows = await repository.list_for_owner(owner)
     runs = [
@@ -51,7 +51,7 @@ async def list_runs(owner: str | None = Depends(current_user_id)) -> RunList:
 
 
 @router.get("/api/mto/{job_id}", response_model=JobStatusResponse)
-async def get_mto(job_id: str) -> JobStatusResponse:
+async def get_mto(job_id: str, _owner: str = Depends(require_user_id)) -> JobStatusResponse:
     """Return job status, plus the MTO when ready or a structured error on failure."""
     row = await _require_row(job_id)
     error = (
