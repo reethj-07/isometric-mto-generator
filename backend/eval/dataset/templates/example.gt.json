@@ -1,0 +1,76 @@
+{
+  "name": "my_drawing",
+  "source_type": "cad",
+  "file": "my_drawing.pdf",
+  "labeled": true,
+  "notes": "Free text: legibility, assumptions, anything a reviewer should know.",
+  "items": [
+    {
+      "component_type": "PIPE",
+      "description": "Pipe, Seamless, BE, ASME B36.10M",
+      "size_nps": "6\"",
+      "schedule_rating": "SCH 40",
+      "material_spec": "ASTM A106 Gr.B",
+      "end_type": "BW",
+      "quantity": 1,
+      "unit": "M",
+      "length_m": 12.5
+    },
+    {
+      "component_type": "FITTING",
+      "description": "90 deg Elbow, LR, BW, ASME B16.9",
+      "size_nps": "6\"",
+      "schedule_rating": "SCH 40",
+      "material_spec": "ASTM A234 WPB",
+      "end_type": "BW",
+      "quantity": 4,
+      "unit": "EA",
+      "length_m": null
+    },
+    {
+      "component_type": "FLANGE",
+      "description": "Weld Neck Flange, RF, ASME B16.5",
+      "size_nps": "6\"",
+      "schedule_rating": "CL150",
+      "material_spec": "ASTM A105",
+      "end_type": "FLGD",
+      "quantity": 2,
+      "unit": "EA",
+      "length_m": null
+    },
+    {
+      "component_type": "GASKET",
+      "description": "Spiral Wound Gasket, CS/Graphite, ASME B16.20",
+      "size_nps": "6\"",
+      "schedule_rating": "CL150",
+      "material_spec": "SS316/Graphite",
+      "end_type": "",
+      "quantity": 1,
+      "unit": "EA",
+      "length_m": null
+    },
+    {
+      "component_type": "BOLT",
+      "description": "Stud Bolt Set, ASTM A193 B7 / A194 2H",
+      "size_nps": "6\"",
+      "schedule_rating": "",
+      "material_spec": "A193 B7 / A194 2H",
+      "end_type": "",
+      "quantity": 1,
+      "unit": "SET",
+      "length_m": null
+    }
+  ],
+  "summary": {
+    "total_pipe_length_m": 12.5,
+    "fittings": 4,
+    "flanges": 2,
+    "valves": 0,
+    "gaskets": 1,
+    "bolt_sets": 1,
+    "supports": 0,
+    "instruments": 0,
+    "field_welds": 0,
+    "shop_welds": 0
+  }
+}

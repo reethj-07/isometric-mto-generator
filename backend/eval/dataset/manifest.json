@@ -1,0 +1,33 @@
+{
+  "description": "Index of eval samples. `file` is relative to the repo-root samples/ dir; `gt` is relative to this dataset dir. `source_type` drives slice analysis (cad | hand_drawn | scanned).",
+  "samples": [
+    {
+      "name": "provided_marked_isometric",
+      "file": "provided_marked_isometric.pdf",
+      "gt": "provided_marked_isometric.gt.json",
+      "source_type": "hand_drawn",
+      "labeled": true
+    },
+    {
+      "name": "sample_clean_isometric",
+      "file": "sample_clean_isometric.png",
+      "gt": "sample_clean_isometric.gt.json",
+      "source_type": "cad",
+      "labeled": false
+    },
+    {
+      "name": "sample_haer_piping_isometric",
+      "file": "sample_haer_piping_isometric.jpg",
+      "gt": "sample_haer_piping_isometric.gt.json",
+      "source_type": "scanned",
+      "labeled": false
+    },
+    {
+      "name": "sample_powerplant_isometric",
+      "file": "sample_powerplant_isometric.jpg",
+      "gt": "sample_powerplant_isometric.gt.json",
+      "source_type": "cad",
+      "labeled": false
+    }
+  ]
+}

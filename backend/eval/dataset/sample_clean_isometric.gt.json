@@ -1,0 +1,20 @@
+{
+  "name": "sample_clean_isometric",
+  "source_type": "cad",
+  "file": "sample_clean_isometric.png",
+  "labeled": false,
+  "notes": "PARTIAL SEED — self-made public-domain (CC0) clean synthetic isometric. Author the expected items/summary from the drawing itself, then set \"labeled\": true. Left intentionally empty so it never contributes fabricated numbers.",
+  "items": [],
+  "summary": {
+    "total_pipe_length_m": 0.0,
+    "fittings": 0,
+    "flanges": 0,
+    "valves": 0,
+    "gaskets": 0,
+    "bolt_sets": 0,
+    "supports": 0,
+    "instruments": 0,
+    "field_welds": 0,
+    "shop_welds": 0
+  }
+}
