@@ -1,0 +1,22 @@
+{
+  "name": "sample_powerplant_isometric",
+  "source_type": "cad",
+  "file": "sample_powerplant_isometric.jpg",
+  "labeled": false,
+  "notes": "PARTIAL SEED — clean CAD 'Main Condensate System' isometric with a full BOM/weld list (CC BY-SA 3.0, Uhsambara). Title-block facts below are verified from the drawing (line 10LCA33BR001, 16\" NPS, class A3, 26 field + 26 shop welds). The item list still needs a full hand-label from the printed BOM before this counts toward accuracy. Set \"labeled\": true once complete.",
+  "items": [
+    {"component_type": "PIPE", "description": "Pipe", "size_nps": "16\"", "schedule_rating": "", "material_spec": "", "end_type": "BW", "quantity": 1, "unit": "M", "length_m": null}
+  ],
+  "summary": {
+    "total_pipe_length_m": 0.0,
+    "fittings": 0,
+    "flanges": 0,
+    "valves": 0,
+    "gaskets": 0,
+    "bolt_sets": 0,
+    "supports": 0,
+    "instruments": 0,
+    "field_welds": 26,
+    "shop_welds": 26
+  }
+}

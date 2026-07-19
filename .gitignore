@@ -29,6 +29,11 @@ yarn-error.log*
 backend/.jobs/
 *.tmp
 
+# Eval outputs (regenerated each run; baseline.json IS committed as the gate ref)
+backend/eval/results/latest.json
+backend/eval/results/report.md
+backend/eval/results/real_*.json
+
 # OS / editor
 .DS_Store
 Thumbs.db

@@ -1,0 +1,37 @@
+{
+  "name": "provided_marked_isometric",
+  "source_type": "hand_drawn",
+  "file": "provided_marked_isometric.pdf",
+  "labeled": true,
+  "notes": "Reference MTO for the provided Xtechs 'Loop-3' hand-drawn inspection isometric (CDU-II, lines 2\"/1.5\"/1\"). This is the fully hand-verified expected take-off; it also matches the bundled offline mock, so mock-mode eval is exact and deterministic for this sample.",
+  "items": [
+    {"component_type": "PIPE", "description": "Pipe, Seamless, BE, ASME B36.10M", "size_nps": "2\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A106 Gr.B", "end_type": "BW", "quantity": 1, "unit": "M", "length_m": 18.5},
+    {"component_type": "PIPE", "description": "Pipe, Seamless, BE, ASME B36.10M", "size_nps": "1.5\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A106 Gr.B", "end_type": "BW", "quantity": 1, "unit": "M", "length_m": 9.0},
+    {"component_type": "PIPE", "description": "Pipe, Seamless, BE, ASME B36.10M", "size_nps": "1\"", "schedule_rating": "SCH 80", "material_spec": "ASTM A106 Gr.B", "end_type": "BW", "quantity": 1, "unit": "M", "length_m": 4.5},
+    {"component_type": "FITTING", "description": "90 deg Elbow, LR, BW, ASME B16.9", "size_nps": "2\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 6, "unit": "EA", "length_m": null},
+    {"component_type": "FITTING", "description": "90 deg Elbow, LR, BW, ASME B16.9", "size_nps": "1.5\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 3, "unit": "EA", "length_m": null},
+    {"component_type": "FITTING", "description": "45 deg Elbow, LR, BW, ASME B16.9", "size_nps": "2\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "FITTING", "description": "Equal Tee, BW, ASME B16.9", "size_nps": "2\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "FITTING", "description": "Reducing Tee, BW, ASME B16.9", "size_nps": "2\"x1.5\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "FITTING", "description": "Concentric Reducer, BW, ASME B16.9", "size_nps": "2\"x1.5\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "FITTING", "description": "Concentric Reducer, BW, ASME B16.9", "size_nps": "1.5\"x1\"", "schedule_rating": "SCH 40", "material_spec": "ASTM A234 WPB", "end_type": "BW", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "FLANGE", "description": "Weld Neck Flange, RF, ASME B16.5", "size_nps": "2\"", "schedule_rating": "CL150", "material_spec": "ASTM A105", "end_type": "FLGD", "quantity": 2, "unit": "EA", "length_m": null},
+    {"component_type": "FLANGE", "description": "Weld Neck Flange, RF, ASME B16.5", "size_nps": "1.5\"", "schedule_rating": "CL150", "material_spec": "ASTM A105", "end_type": "FLGD", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "VALVE", "description": "Gate Valve, Flanged, RF, CL150", "size_nps": "2\"", "schedule_rating": "CL150", "material_spec": "A216 WCB body", "end_type": "FLGD", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "GASKET", "description": "Spiral Wound Gasket, CS/Graphite, ASME B16.20", "size_nps": "", "schedule_rating": "CL150", "material_spec": "SS316/Graphite", "end_type": "", "quantity": 3, "unit": "EA", "length_m": null},
+    {"component_type": "BOLT", "description": "Stud Bolt Set with 2 heavy hex nuts, ASTM A193 B7 / A194 2H", "size_nps": "", "schedule_rating": "", "material_spec": "A193 B7 / A194 2H", "end_type": "", "quantity": 3, "unit": "SET", "length_m": null},
+    {"component_type": "SUPPORT", "description": "Pipe Support, Shoe type", "size_nps": "2\"", "schedule_rating": "", "material_spec": "ASTM A36", "end_type": "", "quantity": 2, "unit": "EA", "length_m": null}
+  ],
+  "summary": {
+    "total_pipe_length_m": 32.0,
+    "fittings": 14,
+    "flanges": 3,
+    "valves": 1,
+    "gaskets": 3,
+    "bolt_sets": 3,
+    "supports": 2,
+    "instruments": 0,
+    "field_welds": 8,
+    "shop_welds": 12
+  }
+}

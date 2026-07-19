@@ -1,0 +1,24 @@
+{
+  "name": "sample_haer_piping_isometric",
+  "source_type": "scanned",
+  "file": "sample_haer_piping_isometric.jpg",
+  "labeled": false,
+  "notes": "PARTIAL SEED — real scanned public-domain isometric (HAER / Library of Congress, F.C. Torkelson drawing 842-ARVFS-701-P-1). Live Gemini reads copper tubing + needle/relief valves + a pressure gauge. Needs a full hand-label from the drawing before it counts toward accuracy. Set \"labeled\": true once complete.",
+  "items": [
+    {"component_type": "VALVE", "description": "Needle Valve", "size_nps": "", "schedule_rating": "", "material_spec": "", "end_type": "", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "VALVE", "description": "Relief Valve", "size_nps": "", "schedule_rating": "", "material_spec": "", "end_type": "", "quantity": 1, "unit": "EA", "length_m": null},
+    {"component_type": "INSTRUMENT", "description": "Pressure Gauge", "size_nps": "", "schedule_rating": "", "material_spec": "", "end_type": "", "quantity": 1, "unit": "EA", "length_m": null}
+  ],
+  "summary": {
+    "total_pipe_length_m": 0.0,
+    "fittings": 0,
+    "flanges": 0,
+    "valves": 2,
+    "gaskets": 0,
+    "bolt_sets": 0,
+    "supports": 0,
+    "instruments": 1,
+    "field_welds": 0,
+    "shop_welds": 0
+  }
+}

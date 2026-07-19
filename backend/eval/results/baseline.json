@@ -1,0 +1,637 @@
+{
+  "ablation": {
+    "post": {
+      "macro_f1": 1.0,
+      "micro": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 16
+      },
+      "n_samples": 1,
+      "per_type": {
+        "BOLT": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "FITTING": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 7
+        },
+        "FLANGE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2
+        },
+        "GASKET": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "PIPE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3
+        },
+        "SUPPORT": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "VALVE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "summary_exact_frac": 1.0,
+      "summary_within_tol_frac": 1.0
+    },
+    "raw": {
+      "macro_f1": 0.7143,
+      "micro": {
+        "f1": 0.9333,
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.875,
+        "tp": 14
+      },
+      "n_samples": 1,
+      "per_type": {
+        "BOLT": {
+          "f1": 0.0,
+          "fn": 1,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "FITTING": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 7
+        },
+        "FLANGE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2
+        },
+        "GASKET": {
+          "f1": 0.0,
+          "fn": 1,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "PIPE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3
+        },
+        "SUPPORT": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "VALVE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      },
+      "summary_exact_frac": 0.8,
+      "summary_within_tol_frac": 0.8
+    }
+  },
+  "aggregate": {
+    "macro_f1": 1.0,
+    "micro": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 16
+    },
+    "n_samples": 1,
+    "per_type": {
+      "BOLT": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 1
+      },
+      "FITTING": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 7
+      },
+      "FLANGE": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 2
+      },
+      "GASKET": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 1
+      },
+      "PIPE": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 3
+      },
+      "SUPPORT": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 1
+      },
+      "VALVE": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 1
+      }
+    }
+  },
+  "field_accuracy": {
+    "n_matched": 16,
+    "rating": 1.0,
+    "schedule": 1.0,
+    "size": 1.0,
+    "unit": 1.0
+  },
+  "generated_by": "eval.run_eval",
+  "mode": "mock",
+  "n_labeled_available": 1,
+  "n_samples": 1,
+  "notes": [
+    "MOCK mode: the offline provider returns the labelled Loop-3 MTO for any input, so only fully-labelled samples that match it are scored. These numbers verify the pipeline + eval plumbing deterministically; they are NOT real extraction accuracy. Run `--mode real` with a key for that.",
+    "Small sample: N=1. Treat all figures as indicative, not statistically robust. Label more drawings in eval/dataset/ to grow N.",
+    "Skipped (unlabeled or missing): sample_clean_isometric, sample_haer_piping_isometric, sample_powerplant_isometric. Set `labeled: true` after hand-labelling, or pass --include-unlabeled."
+  ],
+  "per_sample": [
+    {
+      "name": "provided_marked_isometric",
+      "post": {
+        "detection": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 16
+        },
+        "field_accuracy": {
+          "n_matched": 16,
+          "rating": 1.0,
+          "schedule": 1.0,
+          "size": 1.0,
+          "unit": 1.0
+        },
+        "macro_f1": 1.0,
+        "per_type": {
+          "BOLT": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1
+          },
+          "FITTING": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 7
+          },
+          "FLANGE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 2
+          },
+          "GASKET": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1
+          },
+          "PIPE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 3
+          },
+          "SUPPORT": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1
+          },
+          "VALVE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1
+          }
+        },
+        "quantity_error": {
+          "mae": 0.0,
+          "mape": 0.0,
+          "n_matched": 16,
+          "within_tol_frac": 1.0
+        },
+        "summary": {
+          "exact_frac": 1.0,
+          "fields": [
+            {
+              "exact": true,
+              "expected": 32.0,
+              "field": "total_pipe_length_m",
+              "predicted": 32.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 14.0,
+              "field": "fittings",
+              "predicted": 14.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 3.0,
+              "field": "flanges",
+              "predicted": 3.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 1.0,
+              "field": "valves",
+              "predicted": 1.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 3.0,
+              "field": "gaskets",
+              "predicted": 3.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 3.0,
+              "field": "bolt_sets",
+              "predicted": 3.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 2.0,
+              "field": "supports",
+              "predicted": 2.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 0.0,
+              "field": "instruments",
+              "predicted": 0.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 8.0,
+              "field": "field_welds",
+              "predicted": 8.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 12.0,
+              "field": "shop_welds",
+              "predicted": 12.0,
+              "within_tol": true
+            }
+          ],
+          "within_tol_frac": 1.0
+        }
+      },
+      "provider": "mock",
+      "raw": {
+        "detection": {
+          "f1": 0.9333,
+          "fn": 2,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.875,
+          "tp": 14
+        },
+        "field_accuracy": {
+          "n_matched": 14,
+          "rating": 1.0,
+          "schedule": 1.0,
+          "size": 1.0,
+          "unit": 1.0
+        },
+        "macro_f1": 0.7143,
+        "per_type": {
+          "BOLT": {
+            "f1": 0.0,
+            "fn": 1,
+            "fp": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "tp": 0
+          },
+          "FITTING": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 7
+          },
+          "FLANGE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 2
+          },
+          "GASKET": {
+            "f1": 0.0,
+            "fn": 1,
+            "fp": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "tp": 0
+          },
+          "PIPE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 3
+          },
+          "SUPPORT": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1
+          },
+          "VALVE": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 1
+          }
+        },
+        "quantity_error": {
+          "mae": 0.0,
+          "mape": 0.0,
+          "n_matched": 14,
+          "within_tol_frac": 1.0
+        },
+        "summary": {
+          "exact_frac": 0.8,
+          "fields": [
+            {
+              "exact": true,
+              "expected": 32.0,
+              "field": "total_pipe_length_m",
+              "predicted": 32.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 14.0,
+              "field": "fittings",
+              "predicted": 14.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 3.0,
+              "field": "flanges",
+              "predicted": 3.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 1.0,
+              "field": "valves",
+              "predicted": 1.0,
+              "within_tol": true
+            },
+            {
+              "exact": false,
+              "expected": 3.0,
+              "field": "gaskets",
+              "predicted": 0.0,
+              "within_tol": false
+            },
+            {
+              "exact": false,
+              "expected": 3.0,
+              "field": "bolt_sets",
+              "predicted": 0.0,
+              "within_tol": false
+            },
+            {
+              "exact": true,
+              "expected": 2.0,
+              "field": "supports",
+              "predicted": 2.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 0.0,
+              "field": "instruments",
+              "predicted": 0.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 8.0,
+              "field": "field_welds",
+              "predicted": 8.0,
+              "within_tol": true
+            },
+            {
+              "exact": true,
+              "expected": 12.0,
+              "field": "shop_welds",
+              "predicted": 12.0,
+              "within_tol": true
+            }
+          ],
+          "within_tol_frac": 0.8
+        }
+      },
+      "source_type": "hand_drawn"
+    }
+  ],
+  "provider": "mock",
+  "qty_tol_frac": 0.1,
+  "quantity_error": {
+    "mae": 0.0,
+    "mape": 0.0,
+    "n_matched": 16,
+    "within_tol_frac": 1.0
+  },
+  "slices": {
+    "hand_drawn": {
+      "macro_f1": 1.0,
+      "micro": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 16
+      },
+      "n_samples": 1,
+      "per_type": {
+        "BOLT": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "FITTING": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 7
+        },
+        "FLANGE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2
+        },
+        "GASKET": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "PIPE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3
+        },
+        "SUPPORT": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        },
+        "VALVE": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 1
+        }
+      }
+    }
+  }
+}
