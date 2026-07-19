@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "next build",
+  "installCommand": "npm ci",
+  "comment": "Set the Vercel project Root Directory to `frontend`. Environment variables (set in the Vercel dashboard, NOT here): NEXT_PUBLIC_API_BASE_URL (your Render backend URL, e.g. https://mto-backend.onrender.com), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY. See frontend/.env.example."
+}
