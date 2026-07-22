@@ -116,10 +116,10 @@ def _resize(img: Image.Image) -> tuple[Image.Image, list[str]]:
     longest = max(w, h)
     if longest > _MAX_DIMENSION:
         scale = _MAX_DIMENSION / longest
-        img = img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+        img = img.resize((round(w * scale), round(h * scale)), Image.Resampling.LANCZOS)
     elif longest < _MIN_DIMENSION:
         scale = _MIN_DIMENSION / longest
-        img = img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+        img = img.resize((round(w * scale), round(h * scale)), Image.Resampling.LANCZOS)
         warnings.append("Low-resolution input was upscaled; extraction may be less reliable.")
     return img, warnings
 
@@ -147,7 +147,7 @@ def preprocess(content: bytes, content_type: str | None, max_bytes: int) -> Prep
     if longest > _PREVIEW_DIMENSION:
         scale = _PREVIEW_DIMENSION / longest
         preview = preview.resize(
-            (round(preview.width * scale), round(preview.height * scale)), Image.LANCZOS
+            (round(preview.width * scale), round(preview.height * scale)), Image.Resampling.LANCZOS
         )
     pbuf = io.BytesIO()
     preview.save(pbuf, format="JPEG", quality=85, optimize=True)
